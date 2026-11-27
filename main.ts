@@ -3,7 +3,7 @@
 // The text is a fixed, hand-written piece: no randomness, no network, no input.
 // Node 22, standard library only.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // The entry text. Written fresh for this bounty: plain words, a slow rhythm,
@@ -30,7 +30,15 @@ function main(): void {
 
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, "entry.txt"), TEXT, "utf8");
+  const outPath = join(outDir, "entry.txt");
+  writeFileSync(outPath, TEXT, "utf8");
+
+  // Read back what was written and confirm it matches, so a silent
+  // partial write can never pass as a finished entry.
+  const written = readFileSync(outPath, "utf8");
+  if (written !== TEXT || [...written].length !== points) {
+    throw new Error(`entry.txt verification failed after write (${outPath})`);
+  }
 }
 
 main();
